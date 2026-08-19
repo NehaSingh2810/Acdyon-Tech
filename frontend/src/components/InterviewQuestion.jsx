@@ -163,7 +163,7 @@ function InterviewQuestion() {
   // RETRIEVE QUESTIONS
   // ==========================================
   useEffect(() => {
-    fetch("http://localhost:5000/api/questions")
+    fetch("https://acdyon-tech-d3vy.onrender.com/api/questions")
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch questions");

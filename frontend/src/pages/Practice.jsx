@@ -23,7 +23,7 @@ function Practice() {
         setError("");
 
         const response = await fetch(
-          "http://localhost:5000/api/questions"
+          "https://acdyon-tech-d3vy.onrender.com/api/questions"
         );
 
         const data = await response.json();
