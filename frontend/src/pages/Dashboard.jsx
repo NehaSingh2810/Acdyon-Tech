@@ -1,0 +1,22 @@
+import { useEffect, useState } from "react";
+import { ArrowRight, TrendingUp } from "lucide-react";
+import { getStoredResults, getSubjectScores } from "../data/questionBank";
+import { Link } from "react-router-dom";
+
+function Dashboard() {
+  const [results, setResults] = useState([]);
+  const [subjectScores, setSubjectScores] = useState({});
+  useEffect(() => {
+    const load = () => { setResults(getStoredResults()); setSubjectScores(getSubjectScores()); };
+    load();
+    window.addEventListener("prepPilotResultsUpdated", load);
+    return () => window.removeEventListener("prepPilotResultsUpdated", load);
+  }, []);
+  const scores = Object.values(subjectScores).filter(Boolean);
+  const readiness = scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : 0;
+  const weakest = Object.entries(subjectScores).filter(([, score]) => score > 0).sort((a, b) => a[1] - b[1]).slice(0, 2);
+  const trend = [...results].reverse().map((result) => result.percentage);
+  return <Shell><header className="mx-auto flex max-w-6xl items-center justify-between"><div><p className="text-sm uppercase tracking-widest text-accent-purple">Personal analytics</p><h1 className="mt-2 text-4xl font-bold">Your readiness dashboard</h1></div><Link to="/practice" className="flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-black">Practice next <ArrowRight size={16} /></Link></header><main className="mx-auto mt-12 max-w-6xl space-y-8"><section className="grid gap-6 md:grid-cols-3"><div className="glass-panel rounded-3xl p-7 md:col-span-1"><p className="text-sm text-gray-400">Interview readiness</p><p className="mt-3 text-6xl font-black">{readiness}<span className="text-xl text-gray-500"> / 100</span></p><p className="mt-4 text-sm text-gray-400">{readiness >= 75 ? "Ready for early screenings" : readiness ? "Keep practicing your weakest areas" : "Complete an interview to start tracking"}</p></div><div className="glass-panel rounded-3xl p-7"><p className="text-sm text-gray-400">Attempts</p><p className="mt-3 text-4xl font-bold">{results.length}</p><p className="mt-4 flex items-center gap-2 text-sm text-emerald-400"><TrendingUp size={16} /> Progress is saved locally</p></div><div className="glass-panel rounded-3xl p-7"><p className="text-sm text-gray-400">Latest score</p><p className="mt-3 text-4xl font-bold">{results[0] ? `${results[0].percentage}%` : "--"}</p><p className="mt-4 text-sm text-gray-400">{results[0]?.type || "No attempts yet"}</p></div></section><section className="glass-panel rounded-3xl p-7"><h2 className="text-xl font-bold">Subject performance</h2><div className="mt-6 grid gap-5 md:grid-cols-2">{Object.entries(subjectScores).map(([subject, score]) => <div key={subject}><div className="mb-2 flex justify-between text-sm"><span>{subject}</span><span className="font-semibold">{score ? `${score}%` : "Not attempted"}</span></div><div className="h-3 rounded-full bg-white/10"><div className="h-3 rounded-full bg-accent-purple transition-all" style={{ width: `${score}%` }} /></div></div>)}</div></section><section className="grid gap-6 md:grid-cols-2"><div className="glass-panel rounded-3xl p-7"><h2 className="text-xl font-bold">Recommended next</h2>{weakest.length ? <div className="mt-5 space-y-3">{weakest.map(([subject, score]) => <Link key={subject} to="/practice" className="flex items-center justify-between rounded-2xl border border-white/10 p-4 text-sm hover:border-accent-purple/50"><span>Practice {subject}</span><span className="text-gray-400">{score}% <ArrowRight className="ml-2 inline" size={15} /></span></Link>)}</div> : <p className="mt-4 text-sm text-gray-400">Complete technical practice to receive personalized recommendations.</p>}</div><div className="glass-panel rounded-3xl p-7"><h2 className="text-xl font-bold">Progress history</h2>{trend.length ? <div className="mt-5 flex items-end gap-3">{trend.slice(-8).map((score, index) => <div key={`${score}-${index}`} className="flex flex-1 flex-col items-center gap-2"><div className="w-full rounded-t-lg bg-accent-pink/70" style={{ height: `${Math.max(score, 10)}px` }} /><span className="text-xs text-gray-400">{score}%</span></div>)}</div> : <p className="mt-4 text-sm text-gray-400">Your completed attempts will appear here.</p>}</div></section></main></Shell>;
+}
+function Shell({ children }) { return <div className="min-h-screen bg-[#08090d] px-6 py-10 text-white">{children}</div>; }
+export default Dashboard;
